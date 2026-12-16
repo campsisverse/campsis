@@ -1,0 +1,38 @@
+[
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 10,
+        "label": "Arm 1"
+      },
+      {
+        "type": "bolus",
+        "time": 0,
+        "amount": 50,
+        "compartment": [
+          "ABS"
+        ]
+      },
+      {
+        "type": "infusion",
+        "time": 1,
+        "time_unit": "day",
+        "amount": 100,
+        "compartment": [
+          "CENTRAL"
+        ],
+        "duration": 2
+      },
+      {
+        "type": "observations",
+        "times": [
+          0,
+          24,
+          48
+        ]
+      }
+    ]
+  }
+]

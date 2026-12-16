@@ -2,9 +2,9 @@ to_campsis_element <- function(json) {
   type <- json$type
 
   if (type == "bolus" || type == "infusion") {
-    if (!is.null(json$ii) && !is.null(json$addl)) {
-      type <- paste0(type, "_wrapper")
-    }
+    # Always use the wrapper class (same as Bolus() and Infusion() constructors)
+    # ii and addl are optional (NA when not provided)
+    type <- paste0(type, "_wrapper")
   }
 
   if (type == "covariate") {

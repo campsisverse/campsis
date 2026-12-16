@@ -1,3 +1,6 @@
+# campsis 1.9.4
+* Loading a dataset from JSON fails when a bolus or infusion has no ii/addl #232
+
 # campsis 1.9.3
 * Migrate package to campsisverse organisation #230
 * Fix infusion duration unit conversion based on dataset configuration #228

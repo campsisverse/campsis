@@ -315,8 +315,14 @@ bolus_inf_from_json <- function(object, json) {
     json@data$rep$duration <- convert_time(json@data$rep$duration, from = json@data$rep$duration_unit, to = "hour")
     json@data$rep$duration_unit <- NULL
   }
+  # ii and addl are optional, process them manually (NA if not provided)
+  iiAddl <- check_ii_and_addl(time = json@data$time, ii = json@data$ii, addl = json@data$addl)
+  json@data$ii <- NULL
+  json@data$addl <- NULL
   object@rep <- new("undefined_schedule") # Default, no cycles
   object <- campsismod::map_json_properties_to_s4_slots(object, json)
+  object@ii <- iiAddl$ii
+  object@addl <- iiAddl$addl
   object@f <- to_explicit_distribution_list(NULL, cmtNo = length(object@compartment))
   object@lag <- to_explicit_distribution_list(NULL, cmtNo = length(object@compartment))
   object@ref <- process_ref_arg(NULL)

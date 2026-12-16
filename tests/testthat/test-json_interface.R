@@ -74,6 +74,26 @@ test_that("Import a few basic Campsis datasets from JSON", {
   expect_equal(dataset3, expDataset3)
 })
 
+test_that("Import Campsis datasets with boluses and infusions without ii and addl from JSON", {
+  dataset <- Dataset(json = file.path(test_folder, "json_examples", "dataset_bolus_inf_no_ii_no_addl.json"))
+
+  exp_arm <- Arm(subjects = 10, label = "Arm 1") %>%
+    add(Bolus(time = 0, amount = 50, compartment = "ABS")) %>%
+    add(Infusion(time = 24, amount = 100, compartment = "CENTRAL", duration = 2)) %>%
+    add(Observations(c(0, 24, 48)))
+
+  exp_dataset <- Dataset() %>%
+    add(exp_arm)
+
+  expect_equal(dataset, exp_dataset)
+
+  # Dataset can be exported
+  table <- dataset %>% export(dest = "rxode2")
+  doses <- table %>% dplyr::filter(EVID == 1)
+  expect_equal(nrow(doses), 20)
+  expect_equal(base::sort(unique(doses$TIME)), c(0, 24))
+})
+
 test_that("Import Campsis datasets that include a dose adaptation layer from JSON", {
   dataset <- Dataset(json = file.path(test_folder, "json_examples", "dataset_dose_adaptation_example1.json"))
   expArm <- Arm(subjects = 100, label = "My dataset") %>%

@@ -33,6 +33,19 @@
             }
           }
         },
+        "covariates": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/numeric_covariate_definition"
+              },
+              {
+                "$ref": "#/$defs/categorical_covariate_definition"
+              }
+            ]
+          }
+        },
         "varcov": {
           "type": "array",
           "items": {
@@ -308,6 +321,82 @@
         "ref1",
         "ref2",
         "cov"
+      ]
+    },
+    "covariate_definition": {
+      "title": "Base Covariate Definition",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the covariate"
+        },
+        "default_value": {
+          "type": "number",
+          "description": "Default value of the covariate"
+        },
+        "label": {
+          "type": "string",
+          "description": "Short description of the covariate"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the covariate"
+        }
+      },
+      "required": [
+        "name",
+        "default_value"
+      ]
+    },
+    "numeric_covariate_definition": {
+      "title": "Numeric Covariate Definition",
+      "allOf": [
+        {
+          "$ref": "#/$defs/covariate_definition"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "numeric_covariate_definition",
+              "default": "numeric_covariate_definition"
+            },
+            "unit": {
+              "type": "string",
+              "description": "Unit of the covariate"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
+    },
+    "categorical_covariate_definition": {
+      "title": "Categorical Covariate Definition",
+      "allOf": [
+        {
+          "$ref": "#/$defs/covariate_definition"
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "categorical_covariate_definition",
+              "default": "categorical_covariate_definition"
+            },
+            "categories": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              },
+              "description": "Mapping of category labels to numeric values"
+            }
+          },
+          "required": [
+            "type",
+            "categories"
+          ]
+        }
       ]
     }
   }
