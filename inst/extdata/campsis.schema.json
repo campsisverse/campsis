@@ -239,12 +239,33 @@
           "discriminator": {
             "propertyName": "type"
           }
+        },
+        "dv": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional. For modelling purposes only (not used for simulation). Real observed values (dependent variable, DV), allowing a modelling dataset (e.g. NONMEM, nlmixr2) to be described as a Campsis dataset and exported. Only allowed when 'times' is a numeric array (not a time sequence). There must be a 1-to-1 mapping with 'times': the i-th value of 'dv' is the observation recorded at the i-th time of 'times', so both arrays must have the same length (this length constraint is not enforced by the schema itself). Values are expressed in the units of the model output they relate to. When omitted, observation rows are simulation timepoints only."
+        },
+        "cmt": {
+          "type": "string",
+          "description": "Optional. For modelling purposes only (not used for simulation). Name of the model compartment in which the observations are made (e.g. 'CENTRAL'). Used when exporting the dataset to a modelling tool (e.g. NONMEM, nlmixr2) to fill in the observation compartment (CMT column). Applies to all times of this observations element; use several observations elements to describe observations in different compartments."
         }
       },
       "required": [
         "type",
         "times"
       ],
+      "dependentSchemas": {
+        "dv": {
+          "description": "Observed values (dv) require 'times' to be an explicit numeric array (1-to-1 mapping between 'times' and 'dv').",
+          "properties": {
+            "times": {
+              "type": "array"
+            }
+          }
+        }
+      },
       "additionalProperties": false
     },
     "time_sequence": {
