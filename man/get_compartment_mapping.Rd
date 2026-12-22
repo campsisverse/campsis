@@ -3,7 +3,8 @@
 \name{get_compartment_mapping}
 \alias{get_compartment_mapping}
 \title{Get a mapping table with all possibilities of compartment names and their indexes
-knowing that compartment names can be provided as character or as integer.}
+knowing that compartment names can be provided as character or as integer.
+Compartments prefixed with 'A_' can also be referred to without this prefix.}
 \usage{
 get_compartment_mapping(compartments)
 }
