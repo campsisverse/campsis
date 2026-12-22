@@ -282,8 +282,9 @@
           "description": "Target model compartment name or identifier (maps to the CMT column in exported datasets, e.g. 'CENTRAL' or 'EFFECT')."
         },
         "dvid": {
-          "type": ["string", "integer"],
-          "description": "Optional dependent variable / endpoint identifier for multi-outcome models or multiple assays sharing the same compartment (maps to the DVID column)."
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional numeric endpoint/observation identifier (maps to DVID) for multi-outcome models or multiple assays sharing the same compartment."
         },
         "time_unit": {
           "$ref": "#/$defs/time_unit",
@@ -321,8 +322,8 @@
               },
               "cens": {
                 "type": "string",
-                "enum": ["none", "below_lloq", "above_uloq"],
-                "description": "Optional censoring status for the observation (e.g. translated by nlmixr2 exporters into CENS = 1 / LIMIT = lloq for 'below_lloq'). Defaults to 'none' when omitted."
+                "enum": ["below_lloq", "above_uloq"],
+                "description": "Optional censoring status for the observation (e.g. translated by nlmixr2 exporters into CENS = 1 / LIMIT = lloq for 'below_lloq')."
               },
               "lloq": {
                 "type": "number",
@@ -334,7 +335,7 @@
                 "description": "Optional free-text QC, protocol deviation, or sampling note for auditability."
               }
             },
-            "required": ["time"],
+            "required": ["time", "dv"],
             "additionalProperties": false
           }
         }
