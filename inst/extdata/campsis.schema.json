@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://campsisverse.github.io/campsis.doc/schema/1.0/campsis.schema.json",
-  "$comment": "Campsis JSON Schema v1.0 \u00a9 2025 [Nicolas Luyckx / Calvagone]. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You are free to share and adapt this schema with attribution.",
+  "$id": "https://campsisverse.github.io/campsis.doc/schema/1.1/campsis.schema.json",
+  "$comment": "Campsis JSON Schema v1.1 © 2026 Nicolas Luyckx / Lynxsoft. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from v1.0 (© 2025 Nicolas Luyckx / Calvagone).",
   "title": "Campsis JSON Schema",
   "$ref": "#/$defs/dataset",
   "$defs": {
@@ -17,7 +17,11 @@
           }
         ],
         "discriminator": {
-          "propertyName": "type"
+          "propertyName": "type",
+          "mapping": {
+            "arm": "#/$defs/arm",
+            "dataset_config": "#/$defs/dataset_config"
+          }
         }
       }
     },
@@ -45,6 +49,9 @@
                 "$ref": "#/$defs/observations"
               },
               {
+                "$ref": "#/$defs/observed_data"
+              },
+              {
                 "$ref": "#/$defs/covariate"
               },
               {
@@ -58,7 +65,18 @@
               }
             ],
             "discriminator": {
-              "propertyName": "type"
+              "propertyName": "type",
+              "mapping": {
+                "arm_attributes": "#/$defs/arm_attributes",
+                "bolus": "#/$defs/bolus",
+                "infusion": "#/$defs/infusion",
+                "observations": "#/$defs/observations",
+                "observed_data": "#/$defs/observed_data",
+                "covariate": "#/$defs/covariate",
+                "dose_adaptation": "#/$defs/dose_adaptation",
+                "bootstrap": "#/$defs/bootstrap",
+                "iov": "#/$defs/iov"
+              }
             }
           }
         }
@@ -199,6 +217,7 @@
     },
     "observations": {
       "type": "object",
+      "description": "Simulation sampling grid (not for empirical estimation datasets; use observed_data instead).",
       "properties": {
         "type": {
           "const": "observations",
@@ -247,6 +266,82 @@
       ],
       "additionalProperties": false
     },
+    "observed_data": {
+      "type": "object",
+      "title": "Observed data",
+      "description": "Empirical observation records for a single compartment and optional endpoint (e.g. for nlmixr2 estimation, VPC overlays, or NCA). Use multiple observed_data elements within an arm to represent multi-endpoint or multi-compartment datasets. Dosing events remain in bolus/infusion elements (EVID = 1); exporters derive EVID = 0 for these records and emit one long-format row per record.",
+      "properties": {
+        "type": {
+          "const": "observed_data",
+          "default": "observed_data",
+          "description": "Discriminator identifying this element as an observed_data block."
+        },
+        "cmt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target model compartment name or identifier (maps to the CMT column in exported datasets, e.g. 'CENTRAL' or 'EFFECT')."
+        },
+        "dvid": {
+          "type": ["string", "integer"],
+          "description": "Optional dependent variable / endpoint identifier for multi-outcome models or multiple assays sharing the same compartment (maps to the DVID column)."
+        },
+        "time_unit": {
+          "$ref": "#/$defs/time_unit",
+          "description": "Time unit for the 'time' values in all records of this block. Defaults to 'hour' if omitted. Exporters convert times to dataset_config.time_unit_export."
+        },
+        "dv_unit": {
+          "type": "string",
+          "description": "Optional informational unit label for the observed DV values (e.g. 'ng/mL', 'mg/L'). Not converted automatically during export."
+        },
+        "lloq": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Optional default lower limit of quantification (LLOQ) for this endpoint, expressed in the same unit as DV. Individual records may override this value if assay sensitivity changed during the study."
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered or unordered list of empirical observation records. Each element exports as a separate long-format row (EVID = 0). Simultaneous observations across different observed_data blocks (e.g. different dvid values) produce separate rows.",
+          "items": {
+            "type": "object",
+            "title": "Observed data record",
+            "properties": {
+              "time": {
+                "type": "number",
+                "description": "Sampling time expressed in observed_data.time_unit (maps to TIME)."
+              },
+              "dv": {
+                "type": ["number", "null"],
+                "description": "Observed dependent variable value (maps to DV). Use null when the observation is missing or censored without a numeric value. When omitted or null, exporters should treat MDV = 1 unless handled via censoring rules."
+              },
+              "mdv": {
+                "type": "integer",
+                "enum": [0, 1],
+                "description": "Optional missing dependent variable flag (maps to MDV: 0 = observed/included in estimation, 1 = missing/excluded). If omitted, exporters derive MDV = 0 when dv is numeric and MDV = 1 when dv is null."
+              },
+              "cens": {
+                "type": "string",
+                "enum": ["none", "below_lloq", "above_uloq"],
+                "description": "Optional censoring status for the observation (e.g. translated by nlmixr2 exporters into CENS = 1 / LIMIT = lloq for 'below_lloq'). Defaults to 'none' when omitted."
+              },
+              "lloq": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Optional per-record LLOQ override, taking precedence over observed_data.lloq (e.g. when an assay change occurs mid-study)."
+              },
+              "comment": {
+                "type": "string",
+                "description": "Optional free-text QC, protocol deviation, or sampling note for auditability."
+              }
+            },
+            "required": ["time"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["type", "cmt", "records"],
+      "additionalProperties": false
+    },
     "time_sequence": {
       "type": "object",
       "properties": {
@@ -271,7 +366,8 @@
         "type",
         "start",
         "end"
-      ]
+      ],
+      "additionalProperties": false
     },
     "dosing_schedule": {
       "type": "object",
@@ -283,7 +379,8 @@
       },
       "required": [
         "type"
-      ]
+      ],
+      "additionalProperties": false
     },
     "cyclic_schedule": {
       "type": "object",
@@ -309,7 +406,8 @@
         "type",
         "duration",
         "repetitions"
-      ]
+      ],
+      "additionalProperties": false
     },
     "dataset_config": {
       "type": "object",
@@ -336,7 +434,8 @@
         "export_tsld",
         "export_tdos",
         "time_unit_export"
-      ]
+      ],
+      "additionalProperties": false
     },
     "distribution": {
       "title": "Base distribution",
@@ -506,7 +605,8 @@
         "type",
         "value",
         "probability"
-      ]
+      ],
+      "additionalProperties": false
     },
     "discrete_distribution": {
       "title": "Discrete distribution",
@@ -576,7 +676,8 @@
         "type",
         "name",
         "distribution"
-      ]
+      ],
+      "additionalProperties": false
     },
     "dose_adaptation": {
       "title": "Static dose adaptation based on a formula",
@@ -601,7 +702,8 @@
       "required": [
         "type",
         "formula"
-      ]
+      ],
+      "additionalProperties": false
     },
     "time_unit": {
       "type": "string",
@@ -644,7 +746,8 @@
         "data",
         "replacement",
         "random"
-      ]
+      ],
+      "additionalProperties": false
     },
     "bootstrap_row": {
       "type": "object",

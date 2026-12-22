@@ -1,10 +1,11 @@
 Type: Package
 Package: campsis
 Title: Generic PK/PD Simulation Platform Campsis
-Version: 1.9.4
+Version: 1.10.0
 Authors@R: c(
     person("Nicolas", "Luyckx", email = "nicolas.luyckx@lynxsoft.be", role = c("aut", "cre")),
-    person("Calvagone", role = "cph")
+    person("Calvagone", role = c("cph", "fnd")),
+    person("Lynxsoft", role = "fnd")
   )
 Maintainer: Nicolas Luyckx <nicolas.luyckx@lynxsoft.be>
 Description: A generic, easy-to-use and intuitive
