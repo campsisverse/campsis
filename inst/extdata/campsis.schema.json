@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://campsisverse.github.io/campsis.doc/schema/1.1/campsis.schema.json",
-  "$comment": "Campsis JSON Schema v1.1 © 2026 Nicolas Luyckx / Lynxsoft. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from v1.0 (© 2025 Nicolas Luyckx / Calvagone).",
+  "$comment": "Campsis JSON Schema v1.1 © 2027 Nicolas Luyckx / Lynxsoft SRL. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted from v1.0 (© 2026 Nicolas Luyckx / Calvagone).",
   "title": "Campsis JSON Schema",
   "$ref": "#/$defs/dataset",
   "$defs": {

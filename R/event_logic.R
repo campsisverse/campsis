@@ -112,13 +112,15 @@ cutTableForEvent <- function(table, iteration, summary) {
 #' @keywords internal
 #'
 getDatasetMaxTime <- function(dataset) {
+  hint <- ""
   if (is(dataset, "dataset")) {
     times <- dataset %>% get_times()
+    hint <- get_observed_data_hint(dataset)
   } else {
     times <- dataset$TIME
   }
   if (is.null(times) || times %>% length() == 0) {
-    stop(paste0("Dataset does not contain any observation."))
+    stop(paste0("Dataset does not contain any observation.", hint))
   }
   return(max(times))
 }

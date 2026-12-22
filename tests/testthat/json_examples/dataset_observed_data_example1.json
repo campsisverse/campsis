@@ -1,0 +1,42 @@
+[
+  {
+    "type": "arm",
+    "list": [
+      {
+        "type": "arm_attributes",
+        "subjects": 1,
+        "label": "Subject 1"
+      },
+      {
+        "type": "bolus",
+        "time": 0,
+        "amount": 1000,
+        "compartment": ["CENTRAL"]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "CENTRAL",
+        "dvid": 1,
+        "time_unit": "day",
+        "dv_unit": "ng/mL",
+        "lloq": 0.5,
+        "records": [
+          {"time": 0.5, "dv": 12.5},
+          {"time": 1, "dv": 4, "comment": "Sample hemolyzed", "mdv": 1},
+          {"time": 2, "dv": null, "cens": "below_lloq"},
+          {"time": 3, "dv": null, "cens": "below_lloq", "lloq": 0.1},
+          {"time": 4, "dv": null}
+        ]
+      },
+      {
+        "type": "observed_data",
+        "cmt": "EFFECT",
+        "dvid": 2,
+        "records": [
+          {"time": 12, "dv": 80},
+          {"time": 24, "dv": 200, "cens": "above_uloq"}
+        ]
+      }
+    ]
+  }
+]

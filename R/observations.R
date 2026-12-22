@@ -5,15 +5,10 @@
 check_observations <- function(object) {
   times <- get_times(object)
   check1 <- expect_one(object, "compartment")
-  check2 <- character()
-  if (object@dv %>% length() > 0 && object@dv %>% length() != length(times)) {
-    check2 <- "Slots 'times' and dv' don't have the same length"
-  }
+  check2 <- expect_one_or_more_(times, "times")
+  check3 <- expect_positive_values_(times, "times")
 
-  check3 <- expect_one_or_more_(times, "times")
-  check4 <- expect_positive_values_(times, "times")
-
-  return(c(check1, check2, check3, check4))
+  return(c(check1, check2, check3))
 }
 
 #'
@@ -21,7 +16,6 @@ check_observations <- function(object) {
 #'
 #' @slot times any object that implements
 #' @slot compartment compartment index (integer) or name (character)
-#' @slot dv observed values, numeric vector (FOR EXTERNAL USE)
 #' @slot rep repetition schedule
 #' @export
 setClass(
@@ -29,11 +23,10 @@ setClass(
   representation(
     times = "time_vector",
     compartment = "character",
-    rep = "repeated_schedule",
-    dv = "numeric"
+    rep = "repeated_schedule"
   ),
   contains = "pmx_element",
-  prototype = prototype(compartment = as.character(NA), dv = numeric(0), rep = new("undefined_schedule")),
+  prototype = prototype(compartment = as.character(NA), rep = new("undefined_schedule")),
   validity = check_observations
 )
 
@@ -142,7 +135,6 @@ setMethod("sample", signature = c("observations", "integer"), definition = funct
   config <- process_extra_arg(args, name = "config", mandatory = TRUE, default = DatasetConfig())
   ids <- process_extra_arg(args, name = "ids", mandatory = TRUE, default = seq_len(n))
   armID <- process_extra_arg(args, name = "armID", mandatory = TRUE, default = as.integer(0))
-  needsDV <- process_extra_arg(args, name = "needsDV", mandatory = TRUE, default = FALSE)
   doseTimes <- process_extra_arg(args, name = "doseTimes", mandatory = TRUE, default = NULL)
 
   if (is.na(object@compartment)) {
@@ -166,13 +158,5 @@ setMethod("sample", signature = c("observations", "integer"), definition = funct
     INFUSION_TYPE = as.integer(NA),
     EVENT_RELATED = as.integer(isEventRelated)
   )
-  if (needsDV) {
-    if (object@dv %>% length() > 0) {
-      dv <- object@dv
-    } else {
-      dv <- rep(as.numeric(0), length(times))
-    }
-    retValue <- retValue %>% tibble::add_column(DV = rep(dv, n), .before = "INFUSION_TYPE")
-  }
   return(retValue)
 })

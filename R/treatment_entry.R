@@ -387,7 +387,6 @@ setMethod("sample", signature = c("bolus", "integer"), definition = function(obj
   config <- process_extra_arg(args, name = "config", mandatory = TRUE, default = DatasetConfig())
   ids <- process_extra_arg(args, name = "ids", mandatory = TRUE, default = seq_len(n))
   armID <- process_extra_arg(args, name = "armID", mandatory = TRUE, default = as.integer(0))
-  needsDV <- process_extra_arg(args, name = "needsDV", mandatory = TRUE, default = FALSE)
 
   if (length(object@compartment) == 0) {
     depotCmt <- as.character(config@def_depot_cmt)
@@ -412,9 +411,6 @@ setMethod("sample", signature = c("bolus", "integer"), definition = function(obj
     INFUSION_TYPE = as.integer(0),
     EVENT_RELATED = as.integer(FALSE)
   )
-  if (needsDV) {
-    retValue <- retValue %>% tibble::add_column(DV = as.numeric(0), .before = "INFUSION_TYPE")
-  }
   return(retValue)
 })
 
@@ -424,7 +420,6 @@ setMethod("sample", signature = c("infusion", "integer"), definition = function(
   config <- process_extra_arg(args, name = "config", mandatory = TRUE, default = DatasetConfig())
   ids <- process_extra_arg(args, name = "ids", mandatory = TRUE, default = seq_len(n))
   armID <- process_extra_arg(args, name = "armID", mandatory = TRUE, default = as.integer(0))
-  needsDV <- process_extra_arg(args, name = "needsDV", mandatory = TRUE, default = FALSE)
 
   if (length(object@compartment) == 0) {
     depotCmt <- as.character(config@def_depot_cmt)
@@ -478,9 +473,6 @@ setMethod("sample", signature = c("infusion", "integer"), definition = function(
     dplyr::mutate(RATE = ifelse(.data$INFUSION_TYPE == -2, .data$AMT / .data$DURATION, .data$RATE)) %>%
     dplyr::select(-"DURATION")
 
-  if (needsDV) {
-    retValue <- retValue %>% tibble::add_column(DV = as.numeric(0), .before = "INFUSION_TYPE")
-  }
   return(retValue)
 })
 

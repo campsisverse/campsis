@@ -125,7 +125,7 @@ export_table_delegate <- function(model, dataset, dest, events, seed, tablefun, 
       arm <- dataset@arms@list[[armIndex]]
       obsTimes <- arm %>% get_times()
       if (obsTimes %>% length() == 0) {
-        stop(paste0("Arm ", arm@id, " does not contain any observation."))
+        stop(paste0("Arm ", arm@id, " does not contain any observation.", get_observed_data_hint(dataset)))
       }
       eventRelatedTimes <- eventTimes[!(eventTimes %in% obsTimes)]
       if (eventRelatedTimes %>% length() > 0) {
@@ -133,7 +133,10 @@ export_table_delegate <- function(model, dataset, dest, events, seed, tablefun, 
         dataset@arms@list[[armIndex]] <- dataset@arms@list[[armIndex]] %>% add(eventRelatedObs)
       }
     }
+
+    # Observed data is not part of the simulation
     table <- dataset %>%
+      remove_observed_data() %>%
       export(dest = dest, model = model, seed = seed, settings = settings, event_related_column = TRUE)
   } else {
     table <- dataset

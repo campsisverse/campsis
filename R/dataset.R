@@ -495,6 +495,8 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
       maxDoseNumber <- 1 # Default
     }
     observations <- protocol@observations
+    observed_data <- protocol@observed_data
+    arm_has_observed_data <- length(observed_data) > 0
     # covariates = initial covariates + covariates from bootstrap
     covariates <- arm@covariates %>% add(bootstrap %>% sample(subjects))
     timeVaryingCovariates <- covariates %>% campsismod::select("time_varying_covariate")
@@ -509,9 +511,8 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
     ids_within_arm <- seq_len(subjects) + offset_within_arm # ID's within arm
     ids <- ids_within_arm + arm_offset # ID's within dataset
 
-    # Create the base table with all treatment entries and observations
-    needsDV <- observations@list %>% purrr::map_lgl(~ .x@dv %>% length() > 0) %>% any()
-    table <- c(treatment@list, observations@list) %>%
+    # Create the base table with all treatment entries and observations (or observed data)
+    table <- c(treatment@list, observations@list, observed_data@list) %>%
       purrr::map_df(
         .f = ~ sample(
           .x,
@@ -519,7 +520,6 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
           ids = ids,
           config = config,
           armID = armID,
-          needsDV = needsDV,
           doseTimes = doseTimes
         )
       )
@@ -558,7 +558,7 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
           ids_within_arm = ids_within_arm,
           arm_offset = arm_offset
         ) %>%
-          sampleTimeVaryingCovariates(armID = armID, needsDV = needsDV)
+          sampleTimeVaryingCovariates(armID = armID)
 
         # Bind with treatment and observations and sort
         table <- dplyr::bind_rows(table, timeCov)
@@ -569,6 +569,13 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
           dplyr::group_by(dplyr::across("ID")) %>%
           tidyr::fill(allCovariateNames[!(allCovariateNames %in% timeVaryingCovariateNames)], .direction = "down") %>%
           dplyr::ungroup()
+
+        # First row is not necessarily at time 0 with observed data
+        if (arm_has_observed_data) {
+          table <- table %>%
+            sort_observed_data_table() %>%
+            assign_observed_data_covariates(covariates = cov, time_varying_names = timeVaryingCovariateNames)
+        }
       }
     }
 
@@ -612,6 +619,11 @@ export_delegate <- function(object, dest, model, arm_offset = NULL, offset_withi
     # Recode compartments names according to their indexes
     table <- table %>%
       mutate(CMT = recodeCompartments(.data$CMT, compartmentMapping))
+
+    # Final row order with observed data (once the compartments are recoded)
+    if (arm_has_observed_data) {
+      table <- table %>% sort_observed_data_table()
+    }
 
     # Apply formula if dose adaptations are present
     for (doseAdaptation in doseAdaptations@list) {
@@ -942,6 +954,9 @@ setMethod(
   "export",
   signature = c("dataset", "rxode_engine"),
   definition = function(object, dest, seed, model, settings) {
+    # Check observed data, if any
+    check_observed_data_export(object, model = model)
+
     # NOCB management
     nocb <- settings@nocb@enable
     nocbvars <- preprocessNocbvars(settings@nocb@variables)
@@ -1014,7 +1029,8 @@ setMethod(
     }
 
     # Left-join IIV matrix
-    retValue <- left_join_iiv(table = configList %>% mapFun(), iiv = iiv)
+    table <- configList %>% mapFun() %>% finalise_observed_data_columns(dataset = object)
+    retValue <- left_join_iiv(table = table, iiv = iiv)
 
     return(retValue)
   }
@@ -1026,6 +1042,9 @@ setMethod(
   "export",
   signature = c("dataset", "mrgsolve_engine"),
   definition = function(object, dest, seed, model, settings) {
+    # Check observed data, if any
+    check_observed_data_export(object, model = model)
+
     # NOCB management
     nocb <- settings@nocb@enable
     nocbvars <- preprocessNocbvars(settings@nocb@variables)
@@ -1098,7 +1117,8 @@ setMethod(
     }
 
     # Left-join IIV matrix
-    retValue <- left_join_iiv(table = configList %>% mapFun(), iiv = iiv)
+    table <- configList %>% mapFun() %>% finalise_observed_data_columns(dataset = object)
+    retValue <- left_join_iiv(table = table, iiv = iiv)
 
     return(retValue)
   }

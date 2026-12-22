@@ -4,14 +4,12 @@
 \alias{sampleTimeVaryingCovariates}
 \title{Sample time-varying covariates.}
 \usage{
-sampleTimeVaryingCovariates(object, armID, needsDV)
+sampleTimeVaryingCovariates(object, armID)
 }
 \arguments{
 \item{object}{time-varying covariates, data.frame form}
 
 \item{armID}{treatment arm ID}
-
-\item{needsDV}{append extra column DV, logical value}
 }
 \value{
 a data.frame

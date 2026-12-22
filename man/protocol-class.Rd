@@ -7,3 +7,13 @@
 \description{
 Protocol class.
 }
+\section{Slots}{
+
+\describe{
+\item{\code{treatment}}{treatment}
+
+\item{\code{observations}}{observations, i.e. sampling times for the simulation}
+
+\item{\code{observed_data}}{observed data, i.e. empirical observation records}
+}}
+

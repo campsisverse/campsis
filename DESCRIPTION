@@ -97,6 +97,8 @@ Collate:
     'treatment.R'
     'observations.R'
     'observations_set.R'
+    'observed_data.R'
+    'observed_data_set.R'
     'covariate.R'
     'covariates.R'
     'bootstrap.R'

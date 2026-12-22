@@ -157,6 +157,11 @@ setMethod("add", signature = c("arm", "observations"), definition = function(obj
   return(object)
 })
 
+setMethod("add", signature = c("arm", "observed_data"), definition = function(object, x) {
+  object@protocol@observed_data <- object@protocol@observed_data %>% add(x)
+  return(object)
+})
+
 setMethod("add", signature = c("arm", "covariate"), definition = function(object, x) {
   object@covariates <- object@covariates %>% add(x)
   return(object)
@@ -204,6 +209,11 @@ setMethod("delete", signature = c("arm", "observations"), definition = function(
   return(object)
 })
 
+setMethod("delete", signature = c("arm", "observed_data"), definition = function(object, x) {
+  object@protocol@observed_data <- object@protocol@observed_data %>% delete(x)
+  return(object)
+})
+
 setMethod("delete", signature = c("arm", "covariate"), definition = function(object, x) {
   object@covariates <- object@covariates %>% delete(x)
   return(object)
@@ -231,6 +241,10 @@ setMethod("find", signature = c("arm", "dose_adaptation"), definition = function
 
 setMethod("find", signature = c("arm", "observations"), definition = function(object, x) {
   return(object@protocol@observations %>% find(x))
+})
+
+setMethod("find", signature = c("arm", "observed_data"), definition = function(object, x) {
+  return(object@protocol@observed_data %>% find(x))
 })
 
 setMethod("find", signature = c("arm", "covariate"), definition = function(object, x) {
@@ -275,6 +289,11 @@ setMethod("replace", signature = c("arm", "dose_adaptation"), definition = funct
 
 setMethod("replace", signature = c("arm", "observations"), definition = function(object, x) {
   object@protocol@observations <- object@protocol@observations %>% replace(x)
+  return(object)
+})
+
+setMethod("replace", signature = c("arm", "observed_data"), definition = function(object, x) {
+  object@protocol@observed_data <- object@protocol@observed_data %>% replace(x)
   return(object)
 })
 

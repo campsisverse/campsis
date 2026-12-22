@@ -5,14 +5,22 @@
 #'
 #' Protocol class.
 #'
+#' @slot treatment treatment
+#' @slot observations observations, i.e. sampling times for the simulation
+#' @slot observed_data observed data, i.e. empirical observation records
 #' @export
 setClass(
   "protocol",
   representation(
     treatment = "treatment",
-    observations = "observations_set"
+    observations = "observations_set",
+    observed_data = "observed_data_set"
   ),
-  prototype = prototype(treatment = new("treatment"), observations = new("observations_set"))
+  prototype = prototype(
+    treatment = new("treatment"),
+    observations = new("observations_set"),
+    observed_data = new("observed_data_set")
+  )
 )
 
 #_______________________________________________________________________________
@@ -44,5 +52,14 @@ setMethod("show", signature = c("protocol"), definition = function(object) {
       return(x)
     })
   show(object@treatment)
-  show(object@observations)
+  has_observed_data <- length(object@observed_data) > 0
+  if (length(object@observations) > 0 || !has_observed_data) {
+    show(object@observations)
+    if (has_observed_data) {
+      cat("\n")
+    }
+  }
+  if (has_observed_data) {
+    show(object@observed_data)
+  }
 })

@@ -36,6 +36,7 @@ export(NCATableOutfun)
 export(NOCB)
 export(NormalDistribution)
 export(Observations)
+export(ObservedData)
 export(Occasion)
 export(Outfun)
 export(Outfuns)
@@ -153,6 +154,8 @@ exportClasses(nocb_settings)
 exportClasses(normal_distribution)
 exportClasses(observations)
 exportClasses(observations_set)
+exportClasses(observed_data)
+exportClasses(observed_data_set)
 exportClasses(occasion)
 exportClasses(occasions)
 exportClasses(outfun)
@@ -199,6 +202,8 @@ importFrom(dplyr,
   arrange,
   bind_rows,
   case_when,
+  coalesce,
+  desc,
   filter,
   group_by,
   left_join,
@@ -252,6 +257,7 @@ importFrom(purrr,
   accumulate,
   detect,
   imap_dfr,
+  iwalk,
   keep,
   map,
   map2,

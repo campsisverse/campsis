@@ -187,12 +187,11 @@ mergeTimeVaryingCovariates <- function(covariates, ids_within_arm, arm_offset) {
 #'
 #' @param object time-varying covariates, data.frame form
 #' @param armID treatment arm ID
-#' @param needsDV append extra column DV, logical value
 #' @return a data.frame
 #' @importFrom tibble add_column tibble
 #' @keywords internal
 #'
-sampleTimeVaryingCovariates <- function(object, armID, needsDV) {
+sampleTimeVaryingCovariates <- function(object, armID) {
   covNames <- colnames(object)
   covNames <- covNames[!(covNames %in% c("ID", "TIME"))]
 
@@ -209,10 +208,6 @@ sampleTimeVaryingCovariates <- function(object, armID, needsDV) {
     INFUSION_TYPE = as.integer(NA),
     EVENT_RELATED = as.integer(0)
   )
-  if (needsDV) {
-    retValue <- retValue %>% tibble::add_column(DV = as.numeric(0), .before = "INFUSION_TYPE")
-  }
-
   retValue <- cbind(retValue, object[, covNames])
   return(retValue)
 }
