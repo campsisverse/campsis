@@ -666,11 +666,17 @@ test_that("Compartment argument both accepts a character vector with compartment
   model <- model_suite$testing$nonmem$advan4_trans4
   compartmentNames <- model@compartments@list %>%
     purrr::map_chr(~ .x@name)
-  expect_equal(compartmentNames, c("DEPOT", "CENTRAL", "PERIPHERAL", "OUTPUT"))
+  # campsismod >= 1.6.0 keeps the 'A_' prefix in the compartment name, older versions don't
+  expect_equal(sub("^A_", "", compartmentNames), c("DEPOT", "CENTRAL", "PERIPHERAL", "OUTPUT"))
   expect_error(
     dataset %>% export(dest = "rxode2", model = model),
     regexp = "Unknown compartment name\\(s\\): DEPOT2, DEPOT3"
   )
+
+  # Compartments can be referred to by their name (with or without 'A_' prefix) or by their index
+  mapping <- campsis:::get_compartment_mapping(model@compartments)
+  expect_equal(campsis:::recodeCompartments(c("DEPOT", "CENTRAL", "3"), mapping), c(1L, 2L, 3L))
+  expect_equal(campsis:::recodeCompartments(compartmentNames, mapping), 1:4)
 })
 
 test_that("Compartment properties can be vectorised", {

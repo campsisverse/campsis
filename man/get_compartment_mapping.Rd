@@ -16,5 +16,6 @@ a tibble with two columns: INDEX and NAME
 \description{
 Get a mapping table with all possibilities of compartment names and their indexes
 knowing that compartment names can be provided as character or as integer.
+Compartments prefixed with 'A_' can also be referred to without this prefix.
 }
 \keyword{internal}

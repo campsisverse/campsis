@@ -398,6 +398,7 @@ setMethod(
 
 #' Get a mapping table with all possibilities of compartment names and their indexes
 #' knowing that compartment names can be provided as character or as integer.
+#' Compartments prefixed with 'A_' can also be referred to without this prefix.
 #'
 #' @param compartments list of compartments
 #' @return a tibble with two columns: INDEX and NAME
@@ -424,7 +425,16 @@ get_compartment_mapping <- function(compartments) {
         return(tibble::tibble(INDEX = c(cmt@index, cmt@index), NAME = c(cmt@name, as.character(cmt@index))))
       }
     })
-  return(compartment_mapping)
+
+  # Since campsismod 1.6.0, the compartment name is the full name used in the ODE (e.g. 'A_CENTRAL'),
+  # while it was stored without the prefix before (e.g. 'CENTRAL').
+  # An exact compartment name always takes precedence over a name without prefix.
+  unprefixed <- compartment_mapping %>%
+    dplyr::filter(startsWith(.data$NAME, "A_")) %>%
+    dplyr::mutate(NAME = substring(.data$NAME, 3)) %>%
+    dplyr::filter(!.data$NAME %in% compartment_mapping$NAME, !grepl("^[0-9]*$", .data$NAME))
+
+  return(dplyr::bind_rows(compartment_mapping, unprefixed))
 }
 
 #' Export delegate method. This method is common to RxODE and mrgsolve.
